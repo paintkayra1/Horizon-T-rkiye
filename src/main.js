@@ -62,6 +62,44 @@ part(car,new THREE.BoxGeometry(.5,.2,.05),dark,[0,.72,-2.2]);
 for(const x of [-.73,.73]){part(car,new THREE.BoxGeometry(.46,.17,.08),lampMat,[x,.98,-2.2]);part(car,new THREE.BoxGeometry(.38,.13,.07),new THREE.MeshStandardMaterial({color:0xe43b30,emissive:0x5c0804}),[x,.93,2.2]);part(car,new THREE.BoxGeometry(.16,.13,.28),paint,[x*1.25,1.22,-.65]);}
 const wheelGeo=new THREE.CylinderGeometry(.43,.43,.3,24), wheels=[];
 for(const x of [-1.08,1.08])for(const z of [-1.42,1.42]){const pivot=new THREE.Group();pivot.position.set(x,.48,z);car.add(pivot);const w=part(pivot,wheelGeo,rubber,[0,0,0],[0,0,Math.PI/2]);const rim=part(pivot,new THREE.CylinderGeometry(.25,.25,.315,16),chrome,[0,0,0],[0,0,Math.PI/2]);for(let k=0;k<5;k++){const spoke=part(pivot,new THREE.BoxGeometry(.055,.42,.07),chrome,[0,0,0],[k*Math.PI/5,0,Math.PI/2]);}wheels.push(pivot);}
+
+// Festival traffic: AI cars share the road and can be overtaken or bumped.
+const traffic=[];
+const trafficPaints=[0x2475b9,0xf0d7a0,0x252a30,0x4f9b72,0x9c4a42];
+for(let i=0;i<6;i++){
+  const npc=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.BoxGeometry(1.85,.58,3.85),new THREE.MeshPhysicalMaterial({color:trafficPaints[i%trafficPaints.length],roughness:.34,metalness:.48,clearcoat:.8}));
+  body.position.y=.78; body.castShadow=true; npc.add(body);
+  const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.55,.62,1.65),glass);
+  cabin.position.set(0,1.27,-.05); cabin.castShadow=true; npc.add(cabin);
+  for(const x of [-.97,.97])for(const z of [-1.2,1.2]){
+    const tire=new THREE.Mesh(wheelGeo,rubber);tire.rotation.z=Math.PI/2;tire.position.set(x,.45,z);tire.castShadow=true;npc.add(tire);
+  }
+  npc.position.set([-4.5,-1.5,2.0,4.5,-3,1][i],0,-90-i*115);
+  scene.add(npc);traffic.push({mesh:npc,speed:12+Math.random()*13,passed:false});
+}
+// Coastal road furniture: lamp posts, reflective chevrons and festival checkpoint arches.
+for(let z=-620;z<650;z+=72){
+  for(const side of [-1,1]){
+    const x=side*11.8;
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.11,6.2,8),dark);
+    pole.position.set(x,3.1,z);pole.castShadow=true;scene.add(pole);
+    const arm=new THREE.Mesh(new THREE.BoxGeometry(1.5,.09,.09),dark);
+    arm.position.set(x-side*.7,6.05,z);scene.add(arm);
+    const lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),new THREE.MeshStandardMaterial({color:0xffe6b4,emissive:0xffc477,emissiveIntensity:.65}));
+    lamp.position.set(x-side*1.25,5.92,z);scene.add(lamp);
+  }
+}
+for(let z=-500;z<560;z+=210){
+  const gate=new THREE.Group();
+  const glow=new THREE.MeshStandardMaterial({color:0xff6547,emissive:0xff3e24,emissiveIntensity:.55});
+  for(const x of [-7.5,7.5]){
+    const post=new THREE.Mesh(new THREE.BoxGeometry(.24,6,.24),glow);post.position.set(x,3,z);gate.add(post);
+  }
+  const beam=new THREE.Mesh(new THREE.BoxGeometry(15.2,.24,.24),glow);beam.position.set(0,5.9,z);gate.add(beam);
+  scene.add(gate);
+}
+
 car.position.set(0,0,22);
 
 const state={started:false,paused:false,keys:{left:false,right:false,gas:false,brake:false,nitro:false},speed:0,steer:0,score:0,boost:100,steering:'buttons',camera:0,quality:'high',sound:true,carIndex:0};
@@ -105,6 +143,26 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
    car.position.x-=state.steer*(.02+Math.abs(state.speed)*.0019);
    car.position.x=THREE.MathUtils.clamp(car.position.x,-6.1,6.1);
    car.position.z-=state.speed*dt*.72;
+   for(const npc of traffic){
+     npc.mesh.position.z-=npc.speed*dt*.72;
+     const dz=npc.mesh.position.z-car.position.z;
+     const dx=Math.abs(npc.mesh.position.x-car.position.x);
+     if(Math.abs(dz)<3.2&&dx<2.05){
+       state.speed*=.48;
+       state.boost=Math.max(0,state.boost-18);
+       npc.mesh.position.z=car.position.z-95-Math.random()*75;
+       npc.mesh.position.x=[-4.5,-1.5,1.5,4.5][Math.floor(Math.random()*4)];
+       notify('DİKKAT! TRAFİĞE ÇARPTIN');
+     }else if(dz>7&&!npc.passed){
+       npc.passed=true;state.score+=250;
+       notify('TEMİZ GEÇİŞ  +250');
+     }else if(dz< -10){npc.passed=false;}
+     if(npc.mesh.position.z>car.position.z+25){
+       npc.mesh.position.z=car.position.z-120-Math.random()*130;
+       npc.mesh.position.x=[-4.5,-1.5,1.5,4.5][Math.floor(Math.random()*4)];
+       npc.speed=12+Math.random()*13;npc.passed=false;
+     }
+   }
    wheels.forEach(w=>w.rotation.x-=state.speed*dt*.22);
    if(Math.abs(state.steer)>.7&&state.speed>14)state.score+=Math.round(dt*12);
    if(car.position.z < -660){car.position.z=34;notify('KIYI ROTASI TAMAMLANDI');}
