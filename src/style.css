@@ -50,3 +50,24 @@
 #start{width:auto;min-width:205px;padding:14px 16px;font-size:9px}.garage-bottom .menu-settings{margin:0;padding:13px 14px}
 .garage-caption{position:absolute;right:6%;bottom:1.3%;font:900 11px 'Barlow Condensed';letter-spacing:2px;color:#d8f0e7}.garage-caption b{color:#ffb64a}.garage-caption small{display:block;font:600 7px Montserrat;letter-spacing:2px;text-align:right;margin-top:3px}
 @media(max-width:650px){.garage-top{top:3%;left:4%;right:4%}.garage-tabs{left:3%;right:3%;top:15%;overflow:hidden;gap:2px}.garage-tabs button{padding:0 7px;font-size:8px}.garage-tabs span{display:none}.garage-layout{left:3%;right:3%;top:22%;bottom:20%;grid-template-columns:.8fr 1fr 1fr .9fr;gap:3px}.garage-layout button{padding:8px}.garage-layout button b{font-size:14px}.garage-layout button small{font-size:6px}.feature-copy strong{font-size:32px}.feature-copy small{font-size:6px}.feature-copy span{font-size:6px}.feature-car{width:45%;right:3%}.garage-bottom{left:3%;right:3%;bottom:4%;gap:5px}.garage-bottom>div{font-size:6px}.garage-bottom .menu-settings{padding:10px 7px;font-size:7px}#start{min-width:140px;padding:12px 8px;font-size:7px}.profile-car b,.profile-player b{font-size:11px}.profile-car small,.profile-player small{font-size:7px}.mini-car{font-size:29px}.avatar{width:34px;height:34px}}
+
+.hidden-select{position:absolute;left:-9999px}
+.garage-layout{grid-template-columns:1fr 1.7fr 1fr 1.15fr;grid-template-rows:1.15fr .85fr}
+.garage-tile.buy{grid-column:1;grid-row:1/3}
+.garage-tile.mastery{grid-column:2;grid-row:2}
+.garage-feature{grid-column:2/4;grid-row:1}
+.garage-side-actions{grid-column:3;grid-row:2;display:grid;grid-template-rows:repeat(4,1fr);gap:3px}
+.garage-side-actions button{padding:7px 10px!important}
+.garage-side-actions button b{font-size:clamp(10px,1.25vw,15px)!important}
+.garage-side-actions button small{margin-top:3px;font-size:6px!important}
+.garage-tile.treasure,.garage-tile.barn,.garage-tile.gift,.garage-tile.horns{display:block;grid-column:auto;grid-row:auto;margin:0;transform:none}
+.garage-tile.tune{grid-column:4;grid-row:1/3}
+.garage-dialog{z-index:40;max-height:80vh;overflow:auto}
+.garage-option{display:flex;justify-content:space-between;align-items:center;width:100%;padding:13px;margin:8px 0;background:#17303b;border:1px solid #49616b;color:white;text-align:left}
+.garage-option b{font:800 16px 'Barlow Condensed';display:block}
+.garage-option small{display:block;color:#a8bec5;font-size:8px;margin-top:4px}
+.garage-option em{font-style:normal;color:#ff987e;font:800 12px 'Barlow Condensed'}
+.garage-dialog p{color:#b8cbd0;font-size:10px;line-height:1.7}
+.tune-row{margin:16px 0;color:#e9f3ef;font-size:9px;letter-spacing:1px}
+.tune-row input{display:block;width:100%;margin-top:10px;accent-color:#ff6040}
+@media(max-width:650px){.garage-layout{grid-template-columns:.8fr 1.3fr 1fr .95fr}.garage-side-actions button{padding:5px!important}.garage-side-actions button b{font-size:9px!important}.garage-side-actions button small{display:none}}
