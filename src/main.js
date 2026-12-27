@@ -107,6 +107,24 @@ const speedEl=$('#speed'), gearEl=$('#gear'), scoreEl=$('#score'), boostFill=$('
 const cars=[{name:'AKDENİZ GT',type:'SPORT • A 498',color:0xe43c2e,max:218,price:0,owned:true},{name:'GECE MAVİSİ',type:'SUPERCAR • S1 650',color:0x2472c9,max:235,price:0,owned:true},{name:'GÜN BATIMI',type:'SPORT • A 520',color:0xe6a52e,max:225,price:0,owned:true},{name:'KARANLIK YOLCU',type:'HYPERCAR • S2 890',color:0x191f2a,max:286,price:62000,owned:false},{name:'TURKUAZ FIRTINA',type:'SUPERCAR • S1 780',color:0x18a8a5,max:258,price:85000,owned:false},{name:'GÜMÜŞ ŞİMŞEK',type:'SPORT • S1 710',color:0xb7c2cc,max:245,price:74000,owned:false}];
 state.credits=35000;
 function notify(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>toast.classList.remove('show'),1900);}
+let audioCtx=null,engineOsc=null,engineHarmonic=null,engineGain=null;
+function startEngineAudio(){
+ if(!state.sound||audioCtx)return;
+ const AudioEngine=window.AudioContext||window.webkitAudioContext;if(!AudioEngine)return;
+ audioCtx=new AudioEngine();
+ engineOsc=audioCtx.createOscillator();engineHarmonic=audioCtx.createOscillator();engineGain=audioCtx.createGain();
+ const filter=audioCtx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=420;
+ engineOsc.type='sawtooth';engineHarmonic.type='triangle';engineOsc.frequency.value=48;engineHarmonic.frequency.value=96;
+ engineGain.gain.value=.035;engineOsc.connect(filter);engineHarmonic.connect(filter);filter.connect(engineGain);engineGain.connect(audioCtx.destination);
+ engineOsc.start();engineHarmonic.start();
+}
+function updateEngineAudio(){
+ if(!audioCtx||!engineOsc||!engineGain)return;
+ const now=audioCtx.currentTime,active=state.started&&!state.paused&&state.sound;
+ const rpm=48+Math.abs(state.speed)*2.25+(state.keys.nitro?24:0);
+ engineOsc.frequency.setTargetAtTime(rpm,now,.08);engineHarmonic.frequency.setTargetAtTime(rpm*2.01,now,.08);
+ engineGain.gain.setTargetAtTime(active?.035:0,now,.12);
+}
 function setKey(k,v){state.keys[k]=v;}
 const keyMap={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'gas',w:'gas',ArrowDown:'brake',s:'brake', ' ':'brake'};
 addEventListener('keydown',e=>{if(keyMap[e.key]){setKey(keyMap[e.key],true);e.preventDefault();}if(e.key.toLowerCase()==='shift')setKey('nitro',true);if(e.key==='Escape')togglePause();});
@@ -142,7 +160,7 @@ document.querySelectorAll('[data-tab]').forEach(tab=>tab.addEventListener('click
  else notify(tab.textContent+' • BU SÜRÜMDE ÇEVRİMDIŞI');
 }));
 
-$('#start').addEventListener('click',()=>{state.started=true;$('#start-screen').classList.add('gone');$('#hud').classList.add('visible');$('#controls').classList.add('visible');notify('YOL SENİN. KEYİFLİ SÜRÜŞLER!');});
+$('#start').addEventListener('click',()=>{state.started=true;startEngineAudio();$('#start-screen').classList.add('gone');$('#hud').classList.add('visible');$('#controls').classList.add('visible');notify('YOL SENİN. KEYİFLİ SÜRÜŞLER!');});
 function togglePause(){if(!state.started)return;state.paused=!state.paused;$('#pause-screen').classList.toggle('open',state.paused);if(state.paused)Object.keys(state.keys).forEach(k=>state.keys[k]=false);}
 $('#pause').addEventListener('click',togglePause);$('#resume').addEventListener('click',togglePause);
 $('#restart').addEventListener('click',()=>{car.position.set(0,0,22);car.rotation.set(0,0,0);state.speed=0;state.score=0;scoreEl.textContent='0';togglePause();notify('SÜRÜŞ SIFIRLANDI');});
@@ -150,7 +168,7 @@ $('#settings-open').addEventListener('click',()=>$('#settings').classList.add('o
 $('#settings-close').addEventListener('click',()=>$('#settings').classList.remove('open'));
 $('#steering-mode').addEventListener('change',e=>{state.steering=e.target.value;$('#wheel-control').classList.toggle('show',state.steering==='wheel');$('#button-steering').classList.toggle('show',state.steering==='buttons');notify(state.steering==='wheel'?'DİREKSİYON AKTİF':'TUŞ KONTROLÜ AKTİF');});
 $('#quality').addEventListener('change',e=>{state.quality=e.target.value;renderer.setPixelRatio(Math.min(devicePixelRatio,state.quality==='ultra'?2:state.quality==='balanced'?1.15:1.6));notify('GÖRÜNTÜ AYARI GÜNCELLENDİ');});
-$('#sound').addEventListener('change',e=>{state.sound=e.target.checked;notify(state.sound?'SES AÇIK':'SES KAPALI');});
+$('#sound').addEventListener('change',e=>{state.sound=e.target.checked;if(state.sound)startEngineAudio();updateEngineAudio();notify(state.sound?'SES AÇIK':'SES KAPALI');});
 $('#car-select').addEventListener('change',e=>{state.carIndex=Number(e.target.value);paint.color.setHex(cars[state.carIndex].color);$('#car-name').textContent=cars[state.carIndex].name;$('#garage-car-name').textContent=cars[state.carIndex].name;notify(cars[state.carIndex].name+' SEÇİLDİ');});
 $('#camera').addEventListener('click',()=>{state.camera=(state.camera+1)%3;notify(['TAKİP KAMERASI','YAKIN KAMERA','GENİŞ KAMERA'][state.camera]);});
 $('#map-open').addEventListener('click',()=>$('#map-panel').classList.toggle('open'));
@@ -162,7 +180,7 @@ $('#wheel-control').addEventListener('pointercancel',()=>{setKey('left',false);s
 
 camera.position.set(0,6.5,34);camera.lookAt(0,1,22);
 const clock=new THREE.Clock();let lastHud=0;
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);updateEngineAudio();
  if(state.started&&!state.paused){
    const k=state.keys, max=cars[state.carIndex].max/3.6;
    if(k.gas)state.speed=Math.min(max,state.speed+(k.nitro&&state.boost>0?39:(state.acceleration||23))*dt);else state.speed=Math.max(0,state.speed-5.5*dt);
