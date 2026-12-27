@@ -1,33 +1,42 @@
 <!doctype html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <meta name="theme-color" content="#07111d" />
-  <meta name="description" content="Horizon Türkiye - açık dünya sürüş prototipi" />
-  <title>Horizon Türkiye</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#08131d"><meta name="description" content="Horizon Türkiye — açık dünya sürüş deneyimi">
+<title>HORIZON TÜRKİYE</title>
 </head>
-<body>
-  <div id="app">
-    <div id="loading"><div class="loader"></div><strong>HORIZON TÜRKİYE</strong><span>Dünya hazırlanıyor...</span></div>
-    <div id="hud">
-      <div class="brand">HORIZON <b>TÜRKİYE</b><small>DRIVE YOUR WORLD</small></div>
-      <div class="speed"><strong id="speed">000</strong><span>KM/H</span></div>
-      <div class="mission"><span class="dot"></span> SERBEST SÜRÜŞ <small>ANTALYA • SAHİL YOLU</small></div>
-      <div class="hint" id="hint">WASD / OK TUŞLARI • MOBİLDE DOKUN</div>
-    </div>
-    <div id="controls">
-      <div class="steering"><button data-key="left">◀</button><button data-key="right">▶</button></div>
-      <div class="pedals"><button data-key="brake">FREN</button><button class="gas" data-key="gas">GAZ</button></div>
-    </div>
-    <div id="start-screen">
-      <div class="eyebrow">AÇIK DÜNYA SÜRÜŞ DENEYİMİ</div>
-      <h1>HORIZON<br><em>TÜRKİYE</em></h1>
-      <p>Sahil yoluna çık. Manzarayı keşfet. Kendi rotanı çiz.</p>
-      <button id="start">SÜRÜŞE BAŞLA <span>→</span></button>
-      <small>ERKEN GELİŞTİRME SÜRÜMÜ • 3D SÜRÜŞ PROTOTİPİ</small>
-    </div>
+<body><div id="app">
+<div id="loading"><div class="loader"></div><b>HORIZON TÜRKİYE</b><small>KIYI ROTASI YÜKLENİYOR</small></div>
+<div id="hud">
+  <div class="hud-brand">HORIZON <b>TÜRKİYE</b><small>FESTIVAL • COASTLINE DRIVE</small></div>
+  <div class="hud-right"><div class="speed"><strong id="speed">000</strong><span>KM/H</span></div><div class="gear" id="gear">D  1</div></div>
+  <div class="hud-bottom"><div class="location"><i></i> SERBEST SÜRÜŞ <small>ANTALYA • AKDENİZ KIYI YOLU</small></div><div class="score">SÜRÜŞ PUANI <b id="score">0</b><small>DRIFT & HIZ BONUSU</small></div><div class="boost"><span>NITRO</span><div><i id="boost-fill"></i></div></div></div>
+  <div class="hud-actions"><button id="map-open">HARİTA</button><button id="camera">KAMERA</button><button id="pause">DURAKLAT Ⅱ</button></div>
+</div>
+<div id="start-screen">
+  <div class="cover"></div><div class="menu-shade"></div>
+  <div class="menu-content"><div class="eyebrow"><i></i> TÜRKİYE FESTİVALİ • SEZON 01</div>
+    <div class="logo">HORIZON<br><em>TÜRKİYE</em></div>
+    <p class="tagline">YOLUN BİTTİĞİ YERDE<br><b>MACERA BAŞLAR.</b></p>
+    <div class="menu-car"><span>SEÇİLİ ARAÇ</span><b id="car-name">AKDENİZ GT</b><select id="car-select"><option value="0">AKDENİZ GT • KIRMIZI</option><option value="1">GECE MAVİSİ • MAVİ</option><option value="2">GÜN BATIMI • ALTIN</option></select></div>
+    <button id="start">FESTİVALE KATIL <span>↗</span></button>
+    <button class="menu-settings" id="settings-open">⚙  OYUN AYARLARI</button>
+    <div class="menu-footer">AÇIK DÜNYA SÜRÜŞÜ <span>•</span> ERKEN ERİŞİM 0.2.0</div>
   </div>
-  <script type="module" src="/src/main.js"></script>
-</body>
-</html>
+  <div class="cover-caption">AKDENİZ KIYI ROTASI <span>36° 53' N • 30° 42' E</span></div>
+</div>
+<div id="controls">
+ <div id="button-steering" class="show"><button data-key="left" aria-label="Sola dön">◀</button><button data-key="right" aria-label="Sağa dön">▶</button></div>
+ <div id="wheel-control" aria-label="Dokunmatik direksiyon"><span>◀</span><b>DİREKSİYON</b><span>▶</span></div>
+ <div class="pedals"><button data-key="brake" class="brake">FREN</button><button data-key="gas" class="gas">GAZ</button><button data-key="nitro" class="nitro">N₂O</button></div>
+</div>
+<div id="settings" class="panel"><div class="panel-head"><div><small>FESTİVAL KONTROL MERKEZİ</small><h2>OYUN AYARLARI</h2></div><button id="settings-close">✕</button></div>
+ <label>DİREKSİYON TİPİ<select id="steering-mode"><option value="buttons">SAĞ / SOL TUŞLARI</option><option value="wheel">DOKUNMATİK DİREKSİYON</option></select></label>
+ <label>GÖRÜNTÜ KALİTESİ<select id="quality"><option value="ultra">ULTRA</option><option value="high" selected>YÜKSEK</option><option value="balanced">DENGELİ</option></select></label>
+ <label class="check-label">OYUN SESİ <input id="sound" type="checkbox" checked></label>
+ <p class="settings-note">Klavye: WASD / yön tuşları • Nitro: SHIFT • Duraklat: ESC</p>
+</div>
+<div id="pause-screen" class="panel pause-panel"><small>FESTİVAL DURAKLATILDI</small><h2>NEFESLEN, SÜRÜŞÇÜ.</h2><button id="resume">SÜRÜŞE DÖN</button><button id="restart">ROTAYI YENİDEN BAŞLAT</button><button id="settings-open-pause" onclick="document.querySelector('#settings').classList.add('open')">AYARLAR</button></div>
+<div id="map-panel" class="panel map-panel"><div class="panel-head"><div><small>KEŞFEDİLECEK YOLLAR</small><h2>KIYI HARİTASI</h2></div><button id="map-close">✕</button></div><div class="map-art"><div class="map-road"></div><i class="map-pin">◆</i><span>ANTALYA SAHİL YOLU</span><small>FESTİVAL ROTASI • 18 KM</small></div></div>
+<div id="toast"></div>
+</div><script type="module" src="/src/main.js"></script></body></html>
