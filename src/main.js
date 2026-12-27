@@ -106,6 +106,12 @@ const state={started:false,paused:false,keys:{left:false,right:false,gas:false,b
 const speedEl=$('#speed'), gearEl=$('#gear'), scoreEl=$('#score'), boostFill=$('#boost-fill'), toast=$('#toast');
 const cars=[{name:'AKDENİZ GT',type:'SPORT • A 498',color:0xe43c2e,max:218,price:0,owned:true},{name:'GECE MAVİSİ',type:'SUPERCAR • S1 650',color:0x2472c9,max:235,price:0,owned:true},{name:'GÜN BATIMI',type:'SPORT • A 520',color:0xe6a52e,max:225,price:0,owned:true},{name:'KARANLIK YOLCU',type:'HYPERCAR • S2 890',color:0x191f2a,max:286,price:62000,owned:false},{name:'TURKUAZ FIRTINA',type:'SUPERCAR • S1 780',color:0x18a8a5,max:258,price:85000,owned:false},{name:'GÜMÜŞ ŞİMŞEK',type:'SPORT • S1 710',color:0xb7c2cc,max:245,price:74000,owned:false}];
 state.credits=35000;
+const carShapes=[[1,1,1],[1.02,.92,1.04],[1.08,.96,1.08],[1.02,.86,1.13],[1.08,1.16,1.18],[1,.95,.98]];
+function applyVehicle(index){
+ state.carIndex=index;paint.color.setHex(cars[index].color);
+ const shape=carShapes[index]||[1,1,1];car.scale.set(shape[0],shape[1],shape[2]);
+ $('#car-name').textContent=cars[index].name;$('#garage-car-name').textContent=cars[index].name;
+}
 function notify(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>toast.classList.remove('show'),1900);}
 let audioCtx=null,engineOsc=null,engineHarmonic=null,engineGain=null;
 function startEngineAudio(){
@@ -138,7 +144,7 @@ document.querySelectorAll('[data-action]').forEach(button=>button.addEventListen
  if(action==='change'||action==='buy'){
   const choices=action==='change'?cars.map((car,i)=>({car,i})).filter(x=>x.car.owned):cars.map((car,i)=>({car,i})).filter(x=>!x.car.owned);
   show(action==='change'?'ARABANI DEĞİŞTİR':'ARAÇ GALERİSİ',choices.map(({car,i})=>'<button class="garage-option" data-car-choice="'+i+'"><span><b>'+car.name+'</b><small>'+car.type+' • AZAMİ '+car.max+' KM/H</small></span><em>'+(action==='buy'?'CR '+car.price.toLocaleString('tr-TR'):'SAHİPSİN')+'</em></button>').join('')||'<p>Bu kategoride araç yok.</p>');
-  body.querySelectorAll('[data-car-choice]').forEach(b=>b.addEventListener('click',()=>{const idx=Number(b.dataset.carChoice),carData=cars[idx];if(action==='buy'){if(state.credits<carData.price){notify('YETERSİZ KREDİ • CR '+carData.price.toLocaleString('tr-TR')+' GEREKLİ');return;}state.credits-=carData.price;carData.owned=true;$('#credits').textContent='CR '+state.credits.toLocaleString('tr-TR');$('#owned-count').textContent=cars.filter(x=>x.owned).length+' ARAÇ SAHİPSİN';}state.carIndex=idx;paint.color.setHex(carData.color);$('#car-name').textContent=carData.name;$('#garage-car-name').textContent=carData.name;$('#garage-panel').classList.remove('open');notify(carData.name+' SEÇİLDİ');}));
+  body.querySelectorAll('[data-car-choice]').forEach(b=>b.addEventListener('click',()=>{const idx=Number(b.dataset.carChoice),carData=cars[idx];if(action==='buy'){if(state.credits<carData.price){notify('YETERSİZ KREDİ • CR '+carData.price.toLocaleString('tr-TR')+' GEREKLİ');return;}state.credits-=carData.price;carData.owned=true;$('#credits').textContent='CR '+state.credits.toLocaleString('tr-TR');$('#owned-count').textContent=cars.filter(x=>x.owned).length+' ARAÇ SAHİPSİN';}applyVehicle(idx);$('#garage-panel').classList.remove('open');notify(carData.name+' SEÇİLDİ');}));
  }else if(action==='tune'){
   show('ARACINI AYARLA','<p>Aracının sürüş karakterini düzenle. Değişiklikler sürüş sırasında uygulanır.</p><label class="tune-row">HIZLANMA <input id="tune-accel" type="range" min="12" max="36" value="23"></label><label class="tune-row">DİREKSİYON HASSASİYETİ <input id="tune-steer" type="range" min="5" max="25" value="12"></label><label class="tune-row">FREN GÜCÜ <input id="tune-brake" type="range" min="18" max="48" value="32"></label><button class="garage-option" id="tune-save"><b>AYARLARI KAYDET</b><em>✓</em></button>');
   $('#tune-save').addEventListener('click',()=>{state.acceleration=Number($('#tune-accel').value);state.steerSensitivity=Number($('#tune-steer').value)/100;state.braking=Number($('#tune-brake').value);panel.classList.remove('open');notify('ARAÇ AYARLARI KAYDEDİLDİ');});
@@ -169,7 +175,7 @@ $('#settings-close').addEventListener('click',()=>$('#settings').classList.remov
 $('#steering-mode').addEventListener('change',e=>{state.steering=e.target.value;$('#wheel-control').classList.toggle('show',state.steering==='wheel');$('#button-steering').classList.toggle('show',state.steering==='buttons');notify(state.steering==='wheel'?'DİREKSİYON AKTİF':'TUŞ KONTROLÜ AKTİF');});
 $('#quality').addEventListener('change',e=>{state.quality=e.target.value;renderer.setPixelRatio(Math.min(devicePixelRatio,state.quality==='ultra'?2:state.quality==='balanced'?1.15:1.6));notify('GÖRÜNTÜ AYARI GÜNCELLENDİ');});
 $('#sound').addEventListener('change',e=>{state.sound=e.target.checked;if(state.sound)startEngineAudio();updateEngineAudio();notify(state.sound?'SES AÇIK':'SES KAPALI');});
-$('#car-select').addEventListener('change',e=>{state.carIndex=Number(e.target.value);paint.color.setHex(cars[state.carIndex].color);$('#car-name').textContent=cars[state.carIndex].name;$('#garage-car-name').textContent=cars[state.carIndex].name;notify(cars[state.carIndex].name+' SEÇİLDİ');});
+$('#car-select').addEventListener('change',e=>{applyVehicle(Number(e.target.value));notify(cars[state.carIndex].name+' SEÇİLDİ');});
 $('#camera').addEventListener('click',()=>{state.camera=(state.camera+1)%3;notify(['TAKİP KAMERASI','YAKIN KAMERA','GENİŞ KAMERA'][state.camera]);});
 $('#map-open').addEventListener('click',()=>$('#map-panel').classList.toggle('open'));
 $('#map-close').addEventListener('click',()=>$('#map-panel').classList.remove('open'));
