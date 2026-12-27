@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#07111d" />
+  <meta name="description" content="Horizon Türkiye - açık dünya sürüş prototipi" />
+  <title>Horizon Türkiye</title>
+</head>
+<body>
+  <div id="app">
+    <div id="loading"><div class="loader"></div><strong>HORIZON TÜRKİYE</strong><span>Dünya hazırlanıyor...</span></div>
+    <div id="hud">
+      <div class="brand">HORIZON <b>TÜRKİYE</b><small>DRIVE YOUR WORLD</small></div>
+      <div class="speed"><strong id="speed">000</strong><span>KM/H</span></div>
+      <div class="mission"><span class="dot"></span> SERBEST SÜRÜŞ <small>ANTALYA • SAHİL YOLU</small></div>
+      <div class="hint" id="hint">WASD / OK TUŞLARI • MOBİLDE DOKUN</div>
+    </div>
+    <div id="controls">
+      <div class="steering"><button data-key="left">◀</button><button data-key="right">▶</button></div>
+      <div class="pedals"><button data-key="brake">FREN</button><button class="gas" data-key="gas">GAZ</button></div>
+    </div>
+    <div id="start-screen">
+      <div class="eyebrow">AÇIK DÜNYA SÜRÜŞ DENEYİMİ</div>
+      <h1>HORIZON<br><em>TÜRKİYE</em></h1>
+      <p>Sahil yoluna çık. Manzarayı keşfet. Kendi rotanı çiz.</p>
+      <button id="start">SÜRÜŞE BAŞLA <span>→</span></button>
+      <small>ERKEN GELİŞTİRME SÜRÜMÜ • 3D SÜRÜŞ PROTOTİPİ</small>
+    </div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
