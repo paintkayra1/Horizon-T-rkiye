@@ -20,7 +20,7 @@
   <div class="profile-player"><div class="avatar">★</div><div><b>FESTİVAL SÜRÜCÜSÜ</b><small>CR 35.000 • SEVİYE 01</small></div></div>
  </div>
  <div class="garage-tabs"><span>LB</span><button class="active" data-tab="campaign">KAMPANYA</button><button data-tab="cars">ARAÇLAR</button><button data-tab="horizon">HORIZON'UM</button><button data-tab="online">ÇEVRİMİÇİ</button><button data-tab="creative">YARATICI MERKEZ</button><button data-tab="store">MAĞAZA</button><span>RB</span></div>
- <div class="garage-layout">
+ <select id="car-select" class="hidden-select"><option value="0">AKDENİZ GT</option><option value="1">GECE MAVİSİ</option><option value="2">GÜN BATIMI</option></select><span id="car-name" hidden>AKDENİZ GT</span><div class="garage-layout">
   <button class="garage-tile buy" data-action="buy"><b>YENİ VE İKİNCİ EL ARAÇLAR</b><small>Satın al, koleksiyonuna ekle</small></button>
   <button class="garage-tile mastery" data-action="mastery"><b>ARAÇ USTALIĞI</b><small>Kilitli • Sürüş yaparak aç</small><span class="lock">◉</span></button>
   <button class="garage-feature" data-action="change">
@@ -28,15 +28,18 @@
    <div class="feature-car"><div class="car-art"><span></span></div></div>
    <i>›</i>
   </button>
-  <button class="garage-tile treasure" data-action="treasure"><b>HAZİNE ARAÇLARI</b><small>Haritada gizli araçları bul</small></button>
-  <button class="garage-tile barn" data-action="barn"><b>AHIR BULUNTULARI</b><small>Klasik araçları keşfet</small></button>
-  <button class="garage-tile gift" data-action="gift"><b>HEDİYE BIRAKMA</b><small>Oyunculara araç gönder</small></button>
-  <button class="garage-tile horns" data-action="horns"><b>ARAÇ KORNA SESLERİ</b><small>Kornanı seç</small></button>
+  <div class="garage-side-actions">
+   <button class="garage-tile treasure" data-action="treasure"><b>HAZİNE ARAÇLARI</b><small>Haritada gizli araçları bul</small></button>
+   <button class="garage-tile barn" data-action="barn"><b>AHIR BULUNTULARI</b><small>Klasik araçları keşfet</small></button>
+   <button class="garage-tile gift" data-action="gift"><b>HEDİYE BIRAKMA</b><small>Oyunculara araç gönder</small></button>
+   <button class="garage-tile horns" data-action="horns"><b>ARAÇ KORNA SESLERİ</b><small>Kornanı seç</small></button>
+  </div>
   <button class="garage-tile tune" data-action="tune"><b>ARACINI AYARLA</b><small>Performans ve görünüm</small></button>
  </div>
  <div class="garage-bottom"><div><span class="key green">A</span> SEÇ <span class="key red">B</span> GERİ <span class="key white">Y</span> ARACI SIFIRLA</div><button id="start">SERBEST SÜRÜŞE BAŞLA <b>↗</b></button><button class="menu-settings" id="settings-open">⚙ OYUN AYARLARI</button></div>
  <div class="garage-caption">HORIZON <b>TÜRKİYE</b><small>AKDENİZ FESTİVALİ • SEZON 01</small></div>
 </div>
+<div id="garage-panel" class="panel garage-dialog"><div class="panel-head"><div><small>HORIZON TÜRKİYE GARAJI</small><h2 id="garage-panel-title">ARABANI DEĞİŞTİR</h2></div><button id="garage-panel-close">✕</button></div><div id="garage-panel-body"></div></div>
 <div id="controls">
  <div id="button-steering" class="show"><button data-key="left" aria-label="Sola dön">◀</button><button data-key="right" aria-label="Sağa dön">▶</button></div>
  <div id="wheel-control" aria-label="Dokunmatik direksiyon"><span>◀</span><b>DİREKSİYON</b><span>▶</span></div>
