@@ -14,16 +14,28 @@
   <div class="hud-actions"><button id="map-open">HARİTA</button><button id="camera">KAMERA</button><button id="pause">DURAKLAT Ⅱ</button></div>
 </div>
 <div id="start-screen">
-  <div class="cover"></div><div class="menu-shade"></div>
-  <div class="menu-content"><div class="eyebrow"><i></i> TÜRKİYE FESTİVALİ • SEZON 01</div>
-    <div class="logo">HORIZON<br><em>TÜRKİYE</em></div>
-    <p class="tagline">YOLUN BİTTİĞİ YERDE<br><b>MACERA BAŞLAR.</b></p>
-    <div class="menu-car"><span>SEÇİLİ ARAÇ</span><b id="car-name">AKDENİZ GT</b><select id="car-select"><option value="0">AKDENİZ GT • KIRMIZI</option><option value="1">GECE MAVİSİ • MAVİ</option><option value="2">GÜN BATIMI • ALTIN</option></select></div>
-    <button id="start">FESTİVALE KATIL <span>↗</span></button>
-    <button class="menu-settings" id="settings-open">⚙  OYUN AYARLARI</button>
-    <div class="menu-footer">AÇIK DÜNYA SÜRÜŞÜ <span>•</span> ERKEN ERİŞİM 0.2.0</div>
-  </div>
-  <div class="cover-caption">AKDENİZ KIYI ROTASI <span>36° 53' N • 30° 42' E</span></div>
+ <div class="garage-backdrop"></div><div class="garage-vignette"></div>
+ <div class="garage-top">
+  <div class="profile-car"><div class="mini-car">🚘</div><div><b id="garage-car-name">AKDENİZ GT</b><small>SEVİYE 04 • SINIF A 498</small></div></div>
+  <div class="profile-player"><div class="avatar">★</div><div><b>FESTİVAL SÜRÜCÜSÜ</b><small>CR 35.000 • SEVİYE 01</small></div></div>
+ </div>
+ <div class="garage-tabs"><span>LB</span><button class="active" data-tab="campaign">KAMPANYA</button><button data-tab="cars">ARAÇLAR</button><button data-tab="horizon">HORIZON'UM</button><button data-tab="online">ÇEVRİMİÇİ</button><button data-tab="creative">YARATICI MERKEZ</button><button data-tab="store">MAĞAZA</button><span>RB</span></div>
+ <div class="garage-layout">
+  <button class="garage-tile buy" data-action="buy"><b>YENİ VE İKİNCİ EL ARAÇLAR</b><small>Satın al, koleksiyonuna ekle</small></button>
+  <button class="garage-tile mastery" data-action="mastery"><b>ARAÇ USTALIĞI</b><small>Kilitli • Sürüş yaparak aç</small><span class="lock">◉</span></button>
+  <button class="garage-feature" data-action="change">
+   <div class="feature-copy"><small>GARJ • ARAÇ KOLEKSİYONU</small><strong>ARABANI<br>DEĞİŞTİR</strong><span id="owned-count">3 ARAÇ SAHİPSİN</span></div>
+   <div class="feature-car"><div class="car-art"><span></span></div></div>
+   <i>›</i>
+  </button>
+  <button class="garage-tile treasure" data-action="treasure"><b>HAZİNE ARAÇLARI</b><small>Haritada gizli araçları bul</small></button>
+  <button class="garage-tile barn" data-action="barn"><b>AHIR BULUNTULARI</b><small>Klasik araçları keşfet</small></button>
+  <button class="garage-tile gift" data-action="gift"><b>HEDİYE BIRAKMA</b><small>Oyunculara araç gönder</small></button>
+  <button class="garage-tile horns" data-action="horns"><b>ARAÇ KORNA SESLERİ</b><small>Kornanı seç</small></button>
+  <button class="garage-tile tune" data-action="tune"><b>ARACINI AYARLA</b><small>Performans ve görünüm</small></button>
+ </div>
+ <div class="garage-bottom"><div><span class="key green">A</span> SEÇ <span class="key red">B</span> GERİ <span class="key white">Y</span> ARACI SIFIRLA</div><button id="start">SERBEST SÜRÜŞE BAŞLA <b>↗</b></button><button class="menu-settings" id="settings-open">⚙ OYUN AYARLARI</button></div>
+ <div class="garage-caption">HORIZON <b>TÜRKİYE</b><small>AKDENİZ FESTİVALİ • SEZON 01</small></div>
 </div>
 <div id="controls">
  <div id="button-steering" class="show"><button data-key="left" aria-label="Sola dön">◀</button><button data-key="right" aria-label="Sağa dön">▶</button></div>
