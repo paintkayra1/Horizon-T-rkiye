@@ -31,17 +31,38 @@ const ground = new THREE.Mesh(new THREE.PlaneGeometry(1800,100000), grass); grou
 const ocean = new THREE.Mesh(new THREE.PlaneGeometry(1000,100000), new THREE.MeshStandardMaterial({color:0x187d9d, roughness:.24, metalness:.12})); ocean.rotation.x=-Math.PI/2; ocean.position.set(620,-.12,0); scene.add(ocean);
 
 // Broad highway with shoulders, lane markings and guard rails.
-const road = new THREE.Mesh(new THREE.PlaneGeometry(18,1400), asphalt); road.rotation.x=-Math.PI/2; road.receiveShadow=true; scene.add(road);
-for (const x of [-8.75,8.75]) { const shoulder=new THREE.Mesh(new THREE.PlaneGeometry(.42,1400),sand); shoulder.rotation.x=-Math.PI/2; shoulder.position.set(x,.008,0); scene.add(shoulder); }
-for (const x of [-8.1,8.1]) { const edge=new THREE.Mesh(new THREE.PlaneGeometry(.16,1400),white); edge.rotation.x=-Math.PI/2; edge.position.set(x,.025,0); scene.add(edge); }
-for(let z=-690;z<710;z+=15){const d=new THREE.Mesh(new THREE.PlaneGeometry(.2,6.5),white);d.rotation.x=-Math.PI/2;d.position.set(0,.03,z);scene.add(d);}
-for(const x of [-10,10]) { const rail=new THREE.Mesh(new THREE.BoxGeometry(.16,.34,1400),mat(0x9ba6a8,.55,.65)); rail.position.set(x,.85,0); rail.castShadow=true; scene.add(rail); for(let z=-680;z<700;z+=22){const p=new THREE.Mesh(new THREE.BoxGeometry(.13,.85,.13),mat(0x777e80));p.position.set(x,.4,z);scene.add(p);} }
+const road = new THREE.Mesh(new THREE.PlaneGeometry(18,100000), asphalt); road.rotation.x=-Math.PI/2; road.receiveShadow=true; scene.add(road);
+for (const x of [-8.75,8.75]) { const shoulder=new THREE.Mesh(new THREE.PlaneGeometry(.42,100000),sand); shoulder.rotation.x=-Math.PI/2; shoulder.position.set(x,.008,0); scene.add(shoulder); }
+for (const x of [-8.1,8.1]) { const edge=new THREE.Mesh(new THREE.PlaneGeometry(.16,100000),white); edge.rotation.x=-Math.PI/2; edge.position.set(x,.025,0); scene.add(edge); }
+const laneMarks=[];
+for(let i=0;i<42;i++){const d=new THREE.Mesh(new THREE.PlaneGeometry(.2,6.5),white);d.rotation.x=-Math.PI/2;d.position.set(0,.03,-i*15);scene.add(d);}
+for(const x of [-10,10]) { const rail=new THREE.Mesh(new THREE.BoxGeometry(.16,.34,100000),mat(0x9ba6a8,.55,.65)); rail.position.set(x,.85,0); rail.castShadow=true; scene.add(rail); for(let z=-6000;z<6000;z+=80){const p=new THREE.Mesh(new THREE.BoxGeometry(.13,.85,.13),mat(0x777e80));p.position.set(x,.4,z);scene.add(p);} }
 
 // Mountain ridges, coastal cliffs, pine groves, palms and small Mediterranean houses.
 for(let i=0;i<44;i++){const side=i%2?1:-1, h=22+Math.random()*60, w=25+Math.random()*55;const m=new THREE.Mesh(new THREE.ConeGeometry(w,h,6),mat(i%3?0x737f78:0x9b9a87));m.position.set(side*(42+Math.random()*120),h/2-2,-610+Math.random()*1220);m.rotation.y=Math.random()*3;m.castShadow=true;scene.add(m);}
 for(let i=0;i<190;i++){const side=i%2?1:-1,z=-660+i*7+Math.random()*4,x=side*(15+Math.random()*65);const palm=i%5===0;const t=new THREE.Mesh(new THREE.CylinderGeometry(.16,.27,palm?4.4:2.8,7),trunkMat);t.position.set(x,palm?2.1:1.2,z);t.castShadow=true;scene.add(t);if(palm){for(let j=0;j<6;j++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.32,3.8,5),mat(0x39704c));leaf.position.set(x+Math.cos(j*Math.PI/3)*1.25,4.2,z+Math.sin(j*Math.PI/3)*1.25);leaf.rotation.z=Math.PI/2;leaf.rotation.y=j*Math.PI/3;scene.add(leaf);}}else{const c=new THREE.Mesh(new THREE.ConeGeometry(1.8+Math.random()*1.4,5+Math.random()*3,7),mat(i%3?0x315f40:0x4f794b));c.position.set(x,4,z);c.castShadow=true;scene.add(c);}}
 for(let i=0;i<28;i++){const side=i%2?1:-1,z=-580+i*43,x=side*(25+Math.random()*20);const b=new THREE.Mesh(new THREE.BoxGeometry(8,4+Math.random()*4,9),mat(i%2?0xe5d8bd:0xc4bca8));b.position.set(x,2.2,z);b.castShadow=true;scene.add(b);const roof=new THREE.Mesh(new THREE.ConeGeometry(7,2.4,4),mat(0x994d39));roof.position.set(x,5.5,z);roof.rotation.y=Math.PI/4;scene.add(roof);}
 
+// Recycled Mediterranean roadside scenery for a long continuous drive.
+const sceneryChunks=[];
+for(let i=0;i<12;i++){
+ const group=new THREE.Group();
+ for(let j=0;j<8;j++){
+  const side=j%2?1:-1,x=side*(15+Math.random()*34),z=-Math.random()*205;
+  if(j%3===0){
+   const house=new THREE.Group();
+   const base=new THREE.Mesh(new THREE.BoxGeometry(6,3.3,6),mat(j%2?0xe8d7b8:0xd1c3a8));base.position.y=1.7;house.add(base);
+   const roof=new THREE.Mesh(new THREE.ConeGeometry(5,2.1,4),mat(0x984c3c));roof.position.y=4.3;roof.rotation.y=Math.PI/4;house.add(roof);
+   house.position.set(x,0,z);group.add(house);
+  }else{
+   const tall=j%3===1,stem=new THREE.Mesh(new THREE.CylinderGeometry(.16,.25,tall?4.2:2.8,7),trunkMat);stem.position.set(x,tall?2:1.3,z);group.add(stem);
+   if(tall){for(let k=0;k<5;k++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.28,3.2,5),mat(0x39734c));leaf.position.set(x+Math.cos(k*1.256)*1.05,4.1,z+Math.sin(k*1.256)*1.05);leaf.rotation.z=Math.PI/2;leaf.rotation.y=k*1.256;group.add(leaf);}}
+   else{const crown=new THREE.Mesh(new THREE.ConeGeometry(2.1,5.2,7),mat(0x386b45));crown.position.set(x,4,z);group.add(crown);}
+  }
+ }
+ for(const side of [-1,1]){const hill=new THREE.Mesh(new THREE.ConeGeometry(27+Math.random()*12,34+Math.random()*20,6),mat(0x69776c));hill.position.set(side*(66+Math.random()*12),16,-105);hill.rotation.y=Math.random()*2;group.add(hill);}
+ group.position.z=-i*220;scene.add(group);sceneryChunks.push(group);
+}
 // Detailed low-poly sports coupe: sculpted body, glass, spoiler, grille, lights, mirrors and four wheels.
 const car = new THREE.Group(); scene.add(car);
 const paint = new THREE.MeshPhysicalMaterial({color:0xe43c2e, roughness:.28, metalness:.62, clearcoat:1, clearcoatRoughness:.16});
@@ -79,7 +100,7 @@ for(let i=0;i<6;i++){
   scene.add(npc);traffic.push({mesh:npc,speed:12+Math.random()*13,passed:false});
 }
 // Coastal road furniture: lamp posts, reflective chevrons and festival checkpoint arches.
-for(let z=-620;z<650;z+=72){
+for(let z=-6000;z<6000;z+=72){
   for(const side of [-1,1]){
     const x=side*11.8;
     const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.11,6.2,8),dark);
@@ -90,14 +111,13 @@ for(let z=-620;z<650;z+=72){
     lamp.position.set(x-side*1.25,5.92,z);scene.add(lamp);
   }
 }
-for(let z=-500;z<560;z+=210){
+const festivalGates=[];
+for(let i=0;i<24;i++){
   const gate=new THREE.Group();
   const glow=new THREE.MeshStandardMaterial({color:0xff6547,emissive:0xff3e24,emissiveIntensity:.55});
-  for(const x of [-7.5,7.5]){
-    const post=new THREE.Mesh(new THREE.BoxGeometry(.24,6,.24),glow);post.position.set(x,3,z);gate.add(post);
-  }
-  const beam=new THREE.Mesh(new THREE.BoxGeometry(15.2,.24,.24),glow);beam.position.set(0,5.9,z);gate.add(beam);
-  scene.add(gate);
+  for(const x of [-7.5,7.5]){const post=new THREE.Mesh(new THREE.BoxGeometry(.24,6,.24),glow);post.position.set(x,3,0);gate.add(post);}
+  const beam=new THREE.Mesh(new THREE.BoxGeometry(15.2,.24,.24),glow);beam.position.set(0,5.9,0);gate.add(beam);
+  gate.position.z=-i*420;scene.add(gate);festivalGates.push({mesh:gate,passed:false});
 }
 
 car.position.set(0,0,22);
@@ -198,6 +218,13 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
    car.position.x-=state.steer*(.02+Math.abs(state.speed)*.0019);
    car.position.x=THREE.MathUtils.clamp(car.position.x,-6.1,6.1);
    car.position.z-=state.speed*dt*.72;
+   for(const mark of laneMarks){mark.position.z-=state.speed*dt*.72;if(mark.position.z>car.position.z+12)mark.position.z-=630;}
+   for(const chunk of sceneryChunks){if(chunk.position.z>car.position.z+240)chunk.position.z-=2640;}
+   for(const gate of festivalGates){
+    const gap=gate.mesh.position.z-car.position.z;
+    if(gap>0&&!gate.passed){gate.passed=true;state.score+=500;state.credits+=250;$('#credits').textContent='CR '+state.credits.toLocaleString('tr-TR');notify('FESTİVAL KONTROL NOKTASI  +500  •  CR +250');}
+    if(gate.mesh.position.z>car.position.z+120){gate.mesh.position.z-=10080;gate.passed=false;}
+   }
    for(const npc of traffic){
      npc.mesh.position.z-=npc.speed*dt*.72;
      const dz=npc.mesh.position.z-car.position.z;
@@ -220,7 +247,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
    }
    wheels.forEach(w=>w.rotation.x-=state.speed*dt*.22);
    if(Math.abs(state.steer)>.7&&state.speed>14)state.score+=Math.round(dt*12);
-   if(car.position.z < -660){car.position.z=34;notify('KIYI ROTASI TAMAMLANDI');}
+   if(car.position.z < -48000){car.position.z=22;for(let i=0;i<traffic.length;i++)traffic[i].mesh.position.z=-90-i*115;for(let i=0;i<laneMarks.length;i++)laneMarks[i].position.z=-i*15;for(let i=0;i<sceneryChunks.length;i++)sceneryChunks[i].position.z=-i*220;for(let i=0;i<festivalGates.length;i++){festivalGates[i].mesh.position.z=-i*420;festivalGates[i].passed=false;}notify('YENİ KIYI ETABI • ROTAYA DEVAM');}
    const gear=Math.max(1,Math.min(6,Math.floor(state.speed/(max/6))+1));
    if(performance.now()-lastHud>90){speedEl.textContent=String(Math.round(Math.abs(state.speed)*3.6)).padStart(3,'0');gearEl.textContent='D  '+gear;scoreEl.textContent=state.score.toLocaleString('tr-TR');boostFill.style.width=state.boost+'%';lastHud=performance.now();}
  }
