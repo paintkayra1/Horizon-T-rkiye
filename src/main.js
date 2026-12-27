@@ -185,8 +185,8 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
        npc.mesh.position.x=[-4.5,-1.5,1.5,4.5][Math.floor(Math.random()*4)];
        notify('DİKKAT! TRAFİĞE ÇARPTIN');
      }else if(dz>7&&!npc.passed){
-       npc.passed=true;state.score+=250;
-       notify('TEMİZ GEÇİŞ  +250');
+       npc.passed=true;state.score+=250;state.credits+=100;$('#credits').textContent='CR '+state.credits.toLocaleString('tr-TR');
+       notify('TEMİZ GEÇİŞ  +250  •  CR +100');
      }else if(dz< -10){npc.passed=false;}
      if(npc.mesh.position.z>car.position.z+25){
        npc.mesh.position.z=car.position.z-120-Math.random()*130;
