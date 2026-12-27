@@ -141,7 +141,7 @@ try{
   if(Number.isFinite(saved.steerSensitivity))state.steerSensitivity=saved.steerSensitivity;
   if(Number.isFinite(saved.braking))state.braking=saved.braking;
   $('#credits').textContent='CR '+state.credits.toLocaleString('tr-TR');
-  $('#owned-count').textContent=cars.filter(c=>c.owned).length+' ARAÇ SAHİPSİN';
+  $('#owned-count').textContent=cars.filter(c=>c.owned).length+' ARACA SAHİPSİN';
  }
 }catch(e){}
 function applyVehicle(index){
@@ -149,6 +149,7 @@ function applyVehicle(index){
  const shape=carShapes[index]||[1,1,1];car.scale.set(shape[0],shape[1],shape[2]);
  $('#car-name').textContent=cars[index].name;$('#garage-car-name').textContent=cars[index].name;saveProgress();
 }
+applyVehicle(state.carIndex);
 function notify(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>toast.classList.remove('show'),1900);}
 let audioCtx=null,engineOsc=null,engineHarmonic=null,engineGain=null;
 function startEngineAudio(){
