@@ -27,8 +27,8 @@ sun.shadow.camera.top = 90; sun.shadow.camera.bottom = -90;
 scene.add(sun);
 const mat = (color, roughness=.8, metalness=0) => new THREE.MeshStandardMaterial({color, roughness, metalness});
 const asphalt = mat(0x252d32, .94), white = mat(0xf2eee1), grass = mat(0x66804b), sand = mat(0xc9b78f), rock = mat(0x777d78), trunkMat = mat(0x65442f);
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(1800,100000), grass); ground.rotation.x=-Math.PI/2; ground.position.set(0,-.18,-50000); ground.receiveShadow=true; scene.add(ground);
-const ocean = new THREE.Mesh(new THREE.PlaneGeometry(1000,100000), new THREE.MeshStandardMaterial({color:0x187d9d, roughness:.24, metalness:.12})); ocean.rotation.x=-Math.PI/2; ocean.position.set(620,-.12,-50000); scene.add(ocean);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(1800,100000), grass); ground.rotation.x=-Math.PI/2; ground.position.set(0,-.18,0); ground.receiveShadow=true; scene.add(ground);
+const ocean = new THREE.Mesh(new THREE.PlaneGeometry(1000,100000), new THREE.MeshStandardMaterial({color:0x187d9d, roughness:.24, metalness:.12})); ocean.rotation.x=-Math.PI/2; ocean.position.set(620,-.12,0); scene.add(ocean);
 
 // Broad highway with shoulders, lane markings and guard rails.
 const road = new THREE.Mesh(new THREE.PlaneGeometry(18,1400), asphalt); road.rotation.x=-Math.PI/2; road.receiveShadow=true; scene.add(road);
