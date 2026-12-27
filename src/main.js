@@ -104,13 +104,42 @@ car.position.set(0,0,22);
 
 const state={started:false,paused:false,keys:{left:false,right:false,gas:false,brake:false,nitro:false},speed:0,steer:0,score:0,boost:100,steering:'buttons',camera:0,quality:'high',sound:true,carIndex:0};
 const speedEl=$('#speed'), gearEl=$('#gear'), scoreEl=$('#score'), boostFill=$('#boost-fill'), toast=$('#toast');
-const cars=[{name:'AKDENİZ GT',color:0xe43c2e,max:218},{name:'GECE MAVİSİ',color:0x2472c9,max:235},{name:'GÜN BATIMI',color:0xe6a52e,max:225}];
+const cars=[{name:'AKDENİZ GT',type:'SPORT • A 498',color:0xe43c2e,max:218,price:'ÜCRETSİZ'},{name:'GECE MAVİSİ',type:'SUPERCAR • S1 650',color:0x2472c9,max:235,price:'CR 85.000'},{name:'GÜN BATIMI',type:'SPORT • A 520',color:0xe6a52e,max:225,price:'CR 62.000'}];
 function notify(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>toast.classList.remove('show'),1900);}
 function setKey(k,v){state.keys[k]=v;}
 const keyMap={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'gas',w:'gas',ArrowDown:'brake',s:'brake', ' ':'brake'};
 addEventListener('keydown',e=>{if(keyMap[e.key]){setKey(keyMap[e.key],true);e.preventDefault();}if(e.key.toLowerCase()==='shift')setKey('nitro',true);if(e.key==='Escape')togglePause();});
 addEventListener('keyup',e=>{if(keyMap[e.key])setKey(keyMap[e.key],false);if(e.key.toLowerCase()==='shift')setKey('nitro',false);});
 document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault();setKey(k,true);b.classList.add('pressed')};const up=()=>{setKey(k,false);b.classList.remove('pressed')};b.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,up));});
+
+$('#garage-panel-close').addEventListener('click',()=>$('#garage-panel').classList.remove('open'));
+document.querySelectorAll('[data-action]').forEach(button=>button.addEventListener('click',()=>{
+ const action=button.dataset.action, panel=$('#garage-panel'), title=$('#garage-panel-title'), body=$('#garage-panel-body');
+ const show=(t,content)=>{title.textContent=t;body.innerHTML=content;panel.classList.add('open');};
+ if(action==='change'||action==='buy'){
+  show(action==='change'?'ARABANI DEĞİŞTİR':'ARAÇ GALERİSİ',cars.map((car,i)=>'<button class="garage-option" data-car-choice="'+i+'"><span><b>'+car.name+'</b><small>'+car.type+' • AZAMİ '+car.max+' KM/H</small></span><em>'+car.price+'</em></button>').join(''));
+  body.querySelectorAll('[data-car-choice]').forEach(b=>b.addEventListener('click',()=>{const idx=Number(b.dataset.carChoice);state.carIndex=idx;paint.color.setHex(cars[idx].color);$('#car-name').textContent=cars[idx].name;$('#garage-car-name').textContent=cars[idx].name;$('#garage-panel').classList.remove('open');notify(cars[idx].name+' SEÇİLDİ');}));
+ }else if(action==='tune'){
+  show('ARACINI AYARLA','<p>Aracının sürüş karakterini düzenle. Değişiklikler sürüş sırasında uygulanır.</p><label class="tune-row">HIZLANMA <input id="tune-accel" type="range" min="12" max="36" value="23"></label><label class="tune-row">DİREKSİYON HASSASİYETİ <input id="tune-steer" type="range" min="5" max="25" value="12"></label><label class="tune-row">FREN GÜCÜ <input id="tune-brake" type="range" min="18" max="48" value="32"></label><button class="garage-option" id="tune-save"><b>AYARLARI KAYDET</b><em>✓</em></button>');
+  $('#tune-save').addEventListener('click',()=>{state.acceleration=Number($('#tune-accel').value);state.steerSensitivity=Number($('#tune-steer').value)/100;state.braking=Number($('#tune-brake').value);panel.classList.remove('open');notify('ARAÇ AYARLARI KAYDEDİLDİ');});
+ }else{
+  const content={
+   mastery:'<p>Araç ustalığı puanları sürüş yaptıkça açılır. Drift, temiz sollama ve uzun sürüşlerle beceri puanı kazan.</p>',
+   treasure:'<p>Hazine araçları henüz bu sürüş prototipinde keşfedilebilir görev olarak etkin değil. Harita ve keşif görevleri sonraki içerik aşamasında eklenecek.</p>',
+   barn:'<p>Ahır buluntuları koleksiyon sistemi için ayrıldı. Klasik araç keşifleri henüz etkin değil.</p>',
+   gift:'<p>Hediye bırakma çevrimiçi oyuncu servisi gerektirir; bu sürüm çevrimdışı sürüş prototipidir.</p>',
+   horns:'<p>Korna seçenekleri sonraki ses güncellemesinde eklenecek. Bu sürümde henüz korna sesi bulunmuyor.</p>'
+  };
+  show(button.querySelector('b').textContent,content[action]||'<p>Bu özellik hazırlanıyor.</p>');
+ }
+}));
+document.querySelectorAll('[data-tab]').forEach(tab=>tab.addEventListener('click',()=>{
+ document.querySelectorAll('[data-tab]').forEach(t=>t.classList.remove('active'));tab.classList.add('active');
+ if(tab.dataset.tab==='cars')document.querySelector('[data-action="change"]').click();
+ else if(tab.dataset.tab==='campaign')notify('KAMPANYA • SERBEST SÜRÜŞ HAZIR');
+ else notify(tab.textContent+' • BU SÜRÜMDE ÇEVRİMDIŞI');
+}));
+
 $('#start').addEventListener('click',()=>{state.started=true;$('#start-screen').classList.add('gone');$('#hud').classList.add('visible');$('#controls').classList.add('visible');notify('YOL SENİN. KEYİFLİ SÜRÜŞLER!');});
 function togglePause(){if(!state.started)return;state.paused=!state.paused;$('#pause-screen').classList.toggle('open',state.paused);if(state.paused)Object.keys(state.keys).forEach(k=>state.keys[k]=false);}
 $('#pause').addEventListener('click',togglePause);$('#resume').addEventListener('click',togglePause);
@@ -120,7 +149,7 @@ $('#settings-close').addEventListener('click',()=>$('#settings').classList.remov
 $('#steering-mode').addEventListener('change',e=>{state.steering=e.target.value;$('#wheel-control').classList.toggle('show',state.steering==='wheel');$('#button-steering').classList.toggle('show',state.steering==='buttons');notify(state.steering==='wheel'?'DİREKSİYON AKTİF':'TUŞ KONTROLÜ AKTİF');});
 $('#quality').addEventListener('change',e=>{state.quality=e.target.value;renderer.setPixelRatio(Math.min(devicePixelRatio,state.quality==='ultra'?2:state.quality==='balanced'?1.15:1.6));notify('GÖRÜNTÜ AYARI GÜNCELLENDİ');});
 $('#sound').addEventListener('change',e=>{state.sound=e.target.checked;notify(state.sound?'SES AÇIK':'SES KAPALI');});
-$('#car-select').addEventListener('change',e=>{state.carIndex=Number(e.target.value);paint.color.setHex(cars[state.carIndex].color);$('#car-name').textContent=cars[state.carIndex].name;notify(cars[state.carIndex].name+' SEÇİLDİ');});
+$('#car-select').addEventListener('change',e=>{state.carIndex=Number(e.target.value);paint.color.setHex(cars[state.carIndex].color);$('#car-name').textContent=cars[state.carIndex].name;$('#garage-car-name').textContent=cars[state.carIndex].name;notify(cars[state.carIndex].name+' SEÇİLDİ');});
 $('#camera').addEventListener('click',()=>{state.camera=(state.camera+1)%3;notify(['TAKİP KAMERASI','YAKIN KAMERA','GENİŞ KAMERA'][state.camera]);});
 $('#map-open').addEventListener('click',()=>$('#map-panel').classList.toggle('open'));
 $('#map-close').addEventListener('click',()=>$('#map-panel').classList.remove('open'));
@@ -134,10 +163,10 @@ const clock=new THREE.Clock();let lastHud=0;
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
  if(state.started&&!state.paused){
    const k=state.keys, max=cars[state.carIndex].max/3.6;
-   if(k.gas)state.speed=Math.min(max,state.speed+(k.nitro&&state.boost>0?39:23)*dt);else state.speed=Math.max(0,state.speed-5.5*dt);
-   if(k.brake)state.speed=Math.max(-3,state.speed-32*dt);
+   if(k.gas)state.speed=Math.min(max,state.speed+(k.nitro&&state.boost>0?39:(state.acceleration||23))*dt);else state.speed=Math.max(0,state.speed-5.5*dt);
+   if(k.brake)state.speed=Math.max(-3,state.speed-(state.braking||32)*dt);
    if(k.nitro&&state.boost>0&&k.gas){state.boost=Math.max(0,state.boost-27*dt);state.speed=Math.min(max*1.22,state.speed+12*dt);}else state.boost=Math.min(100,state.boost+5*dt);
-   const turn=(k.left?1:0)-(k.right?1:0);state.steer=THREE.MathUtils.lerp(state.steer,turn,.12);
+   const turn=(k.left?1:0)-(k.right?1:0);state.steer=THREE.MathUtils.lerp(state.steer,turn,state.steerSensitivity||.12);
    const moving=Math.max(.18,Math.abs(state.speed)/max);
    car.rotation.y=THREE.MathUtils.lerp(car.rotation.y,state.steer*moving*.48,.07);
    car.position.x-=state.steer*(.02+Math.abs(state.speed)*.0019);
