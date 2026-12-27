@@ -123,7 +123,7 @@ function updateEngineAudio(){
  const now=audioCtx.currentTime,active=state.started&&!state.paused&&state.sound;
  const rpm=48+Math.abs(state.speed)*2.25+(state.keys.nitro?24:0);
  engineOsc.frequency.setTargetAtTime(rpm,now,.08);engineHarmonic.frequency.setTargetAtTime(rpm*2.01,now,.08);
- engineGain.gain.setTargetAtTime(active?.035:0,now,.12);
+ engineGain.gain.setTargetAtTime(active ? 0.035 : 0,now,.12);
 }
 function setKey(k,v){state.keys[k]=v;}
 const keyMap={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'gas',w:'gas',ArrowDown:'brake',s:'brake', ' ':'brake'};
