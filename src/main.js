@@ -127,10 +127,27 @@ const speedEl=$('#speed'), gearEl=$('#gear'), scoreEl=$('#score'), boostFill=$('
 const cars=[{name:'AKDENİZ GT',type:'SPORT • A 498',color:0xe43c2e,max:218,price:0,owned:true},{name:'GECE MAVİSİ',type:'SUPERCAR • S1 650',color:0x2472c9,max:235,price:0,owned:true},{name:'GÜN BATIMI',type:'SPORT • A 520',color:0xe6a52e,max:225,price:0,owned:true},{name:'KARANLIK YOLCU',type:'HYPERCAR • S2 890',color:0x191f2a,max:286,price:62000,owned:false},{name:'TURKUAZ FIRTINA',type:'SUPERCAR • S1 780',color:0x18a8a5,max:258,price:85000,owned:false},{name:'GÜMÜŞ ŞİMŞEK',type:'SPORT • S1 710',color:0xb7c2cc,max:245,price:74000,owned:false}];
 state.credits=35000;
 const carShapes=[[1,1,1],[1.02,.92,1.04],[1.08,.96,1.08],[1.02,.86,1.13],[1.08,1.16,1.18],[1,.95,.98]];
+const SAVE_KEY='horizon_turkiye_save_v1';
+function saveProgress(){
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify({credits:state.credits,owned:cars.map(c=>c.owned),carIndex:state.carIndex,acceleration:state.acceleration,steerSensitivity:state.steerSensitivity,braking:state.braking}));}catch(e){}
+}
+try{
+ const saved=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
+ if(saved){
+  if(Number.isFinite(saved.credits))state.credits=Math.max(0,saved.credits);
+  if(Array.isArray(saved.owned))saved.owned.forEach((owned,i)=>{if(cars[i])cars[i].owned=!!owned;});
+  if(Number.isInteger(saved.carIndex)&&cars[saved.carIndex]?.owned)state.carIndex=saved.carIndex;
+  if(Number.isFinite(saved.acceleration))state.acceleration=saved.acceleration;
+  if(Number.isFinite(saved.steerSensitivity))state.steerSensitivity=saved.steerSensitivity;
+  if(Number.isFinite(saved.braking))state.braking=saved.braking;
+  $('#credits').textContent='CR '+state.credits.toLocaleString('tr-TR');
+  $('#owned-count').textContent=cars.filter(c=>c.owned).length+' ARAÇ SAHİPSİN';
+ }
+}catch(e){}
 function applyVehicle(index){
  state.carIndex=index;paint.color.setHex(cars[index].color);
  const shape=carShapes[index]||[1,1,1];car.scale.set(shape[0],shape[1],shape[2]);
- $('#car-name').textContent=cars[index].name;$('#garage-car-name').textContent=cars[index].name;
+ $('#car-name').textContent=cars[index].name;$('#garage-car-name').textContent=cars[index].name;saveProgress();
 }
 function notify(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>toast.classList.remove('show'),1900);}
 let audioCtx=null,engineOsc=null,engineHarmonic=null,engineGain=null;
@@ -167,7 +184,7 @@ document.querySelectorAll('[data-action]').forEach(button=>button.addEventListen
   body.querySelectorAll('[data-car-choice]').forEach(b=>b.addEventListener('click',()=>{const idx=Number(b.dataset.carChoice),carData=cars[idx];if(action==='buy'){if(state.credits<carData.price){notify('YETERSİZ KREDİ • CR '+carData.price.toLocaleString('tr-TR')+' GEREKLİ');return;}state.credits-=carData.price;carData.owned=true;$('#credits').textContent='CR '+state.credits.toLocaleString('tr-TR');$('#owned-count').textContent=cars.filter(x=>x.owned).length+' ARAÇ SAHİPSİN';}applyVehicle(idx);$('#garage-panel').classList.remove('open');notify(carData.name+' SEÇİLDİ');}));
  }else if(action==='tune'){
   show('ARACINI AYARLA','<p>Aracının sürüş karakterini düzenle. Değişiklikler sürüş sırasında uygulanır.</p><label class="tune-row">HIZLANMA <input id="tune-accel" type="range" min="12" max="36" value="23"></label><label class="tune-row">DİREKSİYON HASSASİYETİ <input id="tune-steer" type="range" min="5" max="25" value="12"></label><label class="tune-row">FREN GÜCÜ <input id="tune-brake" type="range" min="18" max="48" value="32"></label><button class="garage-option" id="tune-save"><b>AYARLARI KAYDET</b><em>✓</em></button>');
-  $('#tune-save').addEventListener('click',()=>{state.acceleration=Number($('#tune-accel').value);state.steerSensitivity=Number($('#tune-steer').value)/100;state.braking=Number($('#tune-brake').value);panel.classList.remove('open');notify('ARAÇ AYARLARI KAYDEDİLDİ');});
+  $('#tune-save').addEventListener('click',()=>{state.acceleration=Number($('#tune-accel').value);state.steerSensitivity=Number($('#tune-steer').value)/100;state.braking=Number($('#tune-brake').value);saveProgress();panel.classList.remove('open');notify('ARAÇ AYARLARI KAYDEDİLDİ');});
  }else{
   const content={
    mastery:'<p>Araç ustalığı puanları sürüş yaptıkça açılır. Drift, temiz sollama ve uzun sürüşlerle beceri puanı kazan.</p>',
@@ -222,7 +239,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
    for(const chunk of sceneryChunks){if(chunk.position.z>car.position.z+240)chunk.position.z-=2640;}
    for(const gate of festivalGates){
     const gap=gate.mesh.position.z-car.position.z;
-    if(gap>0&&!gate.passed){gate.passed=true;state.score+=500;state.credits+=250;$('#credits').textContent='CR '+state.credits.toLocaleString('tr-TR');notify('FESTİVAL KONTROL NOKTASI  +500  •  CR +250');}
+    if(gap>0&&!gate.passed){gate.passed=true;state.score+=500;state.credits+=250;$('#credits').textContent='CR '+state.credits.toLocaleString('tr-TR');saveProgress();notify('FESTİVAL KONTROL NOKTASI  +500  •  CR +250');}
     if(gate.mesh.position.z>car.position.z+120){gate.mesh.position.z-=10080;gate.passed=false;}
    }
    for(const npc of traffic){
@@ -236,7 +253,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
        npc.mesh.position.x=[-4.5,-1.5,1.5,4.5][Math.floor(Math.random()*4)];
        notify('DİKKAT! TRAFİĞE ÇARPTIN');
      }else if(dz>7&&!npc.passed){
-       npc.passed=true;state.score+=250;state.credits+=100;$('#credits').textContent='CR '+state.credits.toLocaleString('tr-TR');
+       npc.passed=true;state.score+=250;state.credits+=100;$('#credits').textContent='CR '+state.credits.toLocaleString('tr-TR');saveProgress();
        notify('TEMİZ GEÇİŞ  +250  •  CR +100');
      }else if(dz< -10){npc.passed=false;}
      if(npc.mesh.position.z>car.position.z+25){
